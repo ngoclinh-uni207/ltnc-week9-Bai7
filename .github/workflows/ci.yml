@@ -1,0 +1,38 @@
+name: Automated Code Review
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ] # Trigger khi có Pull Request hướng vào main
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    # Cần quyền write để Bot có thể đăng bình luận vào PR
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      # Chạy Checkstyle và xuất ra file XML để Bot đọc
+      - name: Run Checkstyle
+        run: mvn checkstyle:checkstyle
+
+      # Bot tự động đọc file XML và đăng bình luận vào PR
+      - name: Checkstyle Reviewer
+        uses: dbelyaev/action-checkstyle@master
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          checkstyle_config: google_checks.xml # Hoặc file config của bạn
+          level: warning
