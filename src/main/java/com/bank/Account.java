@@ -3,7 +3,7 @@ package com.bank;
 /**
  * Lop truu tuong dai dien cho tai khoan ngan hang.
  */
-public abstract class Account {
+ public abstract class Account {
   protected long accountNumber;
   protected double balance;
   // Day la dong code de test cache cho bai 6
